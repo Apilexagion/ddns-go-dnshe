@@ -1,0 +1,17 @@
+name: ddns-go-dnshe
+
+services:
+  ddns-go-dnshe:
+    image: ddns-go-dnshe:dev
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: ddns-go-dnshe
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:9876:9876"
+    volumes:
+      - ddns-go-dnshe-data:/root
+
+volumes:
+  ddns-go-dnshe-data:

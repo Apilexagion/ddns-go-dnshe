@@ -1,4 +1,4 @@
-# DDNS-GO
+# ddns-go-dnshe
 
 [![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://goreportcard.com/badge/github.com/jeessy2/ddns-go/v6)](https://goreportcard.com/report/github.com/jeessy2/ddns-go/v6) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
 
@@ -6,20 +6,21 @@
 
 自动获得你的公网 IPv4 或 IPv6 地址，并解析到对应的域名服务。
 
-- [DDNS-GO](#ddns-go)
+- [ddns-go-dnshe](#ddns-go-dnshe)
     - [特性](#特性)
     - [系统中使用](#系统中使用)
     - [Docker中使用](#docker中使用)
     - [使用IPv6](#使用ipv6)
     - [Webhook](#webhook)
     - [Callback](#callback)
+    - [DNSHE](#dnshe)
     - [界面](#界面)
     - [开发\&自行编译](#开发自行编译)
 
 ## 特性
 
 - 支持Mac、Windows、Linux系统，支持ARM、x86、RISC-V架构
-- 支持的域名服务商 `阿里云` `阿里云 ESA` `腾讯云` `Dnspod` `Cloudflare` `华为云` `Callback` `百度云` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Dynadot` `DNSLA` `时代互联` `Eranet` `Tnethk` `Gcore` `EdgeOne` `IBM NS1 Connect` `雨云` `deSEC`
+- 支持的域名服务商 `阿里云` `阿里云 ESA` `腾讯云` `Dnspod` `Cloudflare` `华为云` `Callback` `DNSHE` `百度云` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Dynadot` `DNSLA` `时代互联` `Eranet` `Tnethk` `Gcore` `EdgeOne` `IBM NS1 Connect` `雨云` `deSEC`
 - 支持接口/网卡/[命令](https://github.com/jeessy2/ddns-go/wiki/通过命令获取IP参考)获取IP
 - 支持以服务的方式运行
 - 默认间隔5分钟同步一次
@@ -71,6 +72,8 @@
     ```
 
 ## Docker中使用
+
+- 使用当前源码构建并启动本地开发镜像：在仓库目录运行 `docker compose up -d --build`。配置保存在 Compose 命名卷中。
 
 - 挂载主机目录, 使用docker host模式。可把 `/opt/ddns-go` 替换为你主机任意目录, 配置文件为隐藏文件
 
@@ -287,6 +290,13 @@
   | #{ttl}        | TTL                  |
 - 如 RequestBody 为空则为 GET 请求，否则为 POST 请求
 - [Callback配置参考](https://github.com/jeessy2/ddns-go/wiki/Callback配置参考)
+
+## DNSHE
+
+- DNSHE 使用绑定到单条 A/AAAA 记录的 DDNS Token。请在 DNSHE 的“域名管理 → DDNS”中为每条目标记录分别创建 Token。
+- 在配置页面选择 DNSHE，在 IPv4 · A 记录或 IPv6 · AAAA 记录表格中逐行填写域名和对应的 Token。一个配置中可添加多条记录；A 记录使用当前 IPv4 地址，AAAA 记录使用当前 IPv6 地址。
+- API 使用 `https://api005.dnshe.com/index.php?m=domain_hub&endpoint=ddns&action=update`，通过 `Authorization: Bearer <DDNS_TOKEN>` 和 JSON `ip` 请求更新。返回 `good` 表示已更新，`nochg` 表示 IP 未变化。
+- 详细说明见 [DNSHE DDNS 使用教程](https://my.dnshe.com/knowledgebase/18/DDNS-Usage-Tutorial.html)。
 
 ## 界面
 

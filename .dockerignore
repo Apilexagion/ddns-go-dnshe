@@ -1,0 +1,6 @@
+.git
+.vscode
+dist
+*.exe
+ddns-go
+zoneinfo

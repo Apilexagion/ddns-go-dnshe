@@ -80,6 +80,18 @@ const DNS_PROVIDERS = {
       "zh-cn": "<a target='_blank' href='https://github.com/jeessy2/ddns-go#callback'>自定义回调</a> 支持的变量 #{ip}, #{domain}, #{recordType}, #{ttl}",
     }
   },
+  dnshe: {
+    name: {
+      "en": "DNSHE",
+      "zh-cn": "DNSHE",
+    },
+    idLabel: "",
+    secretLabel: "",
+    helpHtml: {
+      "en": "<a target='_blank' href='https://my.dnshe.com/knowledgebase/18/DDNS-Usage-Tutorial.html'>DNSHE DDNS Token guide</a>. Add one row per record below.",
+      "zh-cn": "<a target='_blank' href='https://my.dnshe.com/knowledgebase/18/DDNS-Usage-Tutorial.html'>DNSHE DDNS Token 创建说明</a>。请在下方为每条记录添加一行。",
+    }
+  },
   baiducloud: {
     name: {
       "en": "Baidu",

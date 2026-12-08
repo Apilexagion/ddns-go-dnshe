@@ -1,4 +1,4 @@
-# DDNS-GO
+# ddns-go-dnshe
 
 [![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://goreportcard.com/badge/github.com/jeessy2/ddns-go/v6)](https://goreportcard.com/report/github.com/jeessy2/ddns-go/v6) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
 
@@ -6,18 +6,19 @@
 
 Automatically obtain your public IPv4 or IPv6 address and resolve it to the corresponding domain name service.
 
-- [DDNS-GO](#ddns-go)
+- [ddns-go-dnshe](#ddns-go-dnshe)
     - [Features](#features)
     - [Use in system](#use-in-system)
     - [Use in docker](#use-in-docker)
     - [Webhook](#webhook)
     - [Callback](#callback)
+    - [DNSHE](#dnshe)
     - [Web interfaces](#web-interfaces)
 
 ## Features
 
 - Support Mac, Windows, Linux system, support ARM, x86, RISC-V architecture
-- Support domain service providers `Aliyun` `Aliyun ESA` `Tencent` `Dnspod` `Cloudflare` `Huawei` `Callback` `Baidu` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Dynadot` `DNSLA` `Nowcn` `Eranet` `Gcore` `EdgeOne` `IBM NS1 Connect` `Rainyun` `deSEC`
+- Support domain service providers `Aliyun` `Aliyun ESA` `Tencent` `Dnspod` `Cloudflare` `Huawei` `Callback` `DNSHE` `Baidu` `Porkbun` `GoDaddy` `Namecheap` `NameSilo` `Dynadot` `DNSLA` `Nowcn` `Eranet` `Gcore` `EdgeOne` `IBM NS1 Connect` `Rainyun` `deSEC`
 - Support interface / netcard / command to get IP
 - Support running as a service
 - Default interval is 5 minutes
@@ -68,6 +69,8 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
     ```
 
 ## Use in docker
+
+- To build and run the current source as a local image, run `docker compose up -d --build` from the repository directory. Configuration is stored in a Compose named volume.
 
 - Mount the host directory, use the docker host mode. You can replace `/opt/ddns-go` with any directory on your host, the configuration file is a hidden file
 
@@ -162,6 +165,13 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
   | #{recordType} | Record type `A` or `AAAA` |
   | #{ttl}        | TTL                       |
 - If RequestBody is empty, it is a `GET` request, otherwise it is a `POST` request
+
+## DNSHE
+
+- DNSHE uses a DDNS Token bound to one A/AAAA record. Create a separate token for each target record under DNSHE's Domain Management -> DDNS.
+- Select DNSHE in the configuration page and add one row per record in the IPv4 · A or IPv6 · AAAA table. A single ddns-go configuration can manage multiple records; A rows use the current IPv4 address and AAAA rows use the current IPv6 address.
+- The API uses `https://api005.dnshe.com/index.php?m=domain_hub&endpoint=ddns&action=update` with `Authorization: Bearer <DDNS_TOKEN>` and a JSON `ip` request body. `good` means updated and `nochg` means unchanged.
+- See the [DNSHE DDNS usage guide](https://my.dnshe.com/knowledgebase/18/DDNS-Usage-Tutorial.html).
 
 ## Web interfaces
 

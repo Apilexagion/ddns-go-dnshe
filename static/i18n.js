@@ -116,6 +116,50 @@ const I18N_MAP = {
       支持<a target="blank" href="https://github.com/jeessy2/ddns-go/wiki/传递自定义参数">自定义参数</a>
     `
   },
+  'dnsheRecordsHelp': {
+    'en': 'Add one row per DNSHE DDNS token. A records and AAAA records are grouped separately; the token column is wider for long tokens.',
+    'zh-cn': '每个 DNSHE DDNS Token 添加一行。A 记录和 AAAA 记录分开填写；右侧 Token 列加宽，方便查看和编辑长 Token。'
+  },
+  'dnsheARecords': {
+    'en': 'IPv4 · A records',
+    'zh-cn': 'IPv4 · A 记录'
+  },
+  'dnsheAAAARecords': {
+    'en': 'IPv6 · AAAA records',
+    'zh-cn': 'IPv6 · AAAA 记录'
+  },
+  'dnsheAHelp': {
+    'en': 'Each A-record token updates the current IPv4 address.',
+    'zh-cn': '每个 A 记录 Token 都更新为当前 IPv4 地址。'
+  },
+  'dnsheAAAAHelp': {
+    'en': 'Each AAAA-record token updates the current IPv6 address.',
+    'zh-cn': '每个 AAAA 记录 Token 都更新为当前 IPv6 地址。'
+  },
+  'dnsheAddRecord': {
+    'en': '+ Add record',
+    'zh-cn': '+ 添加记录'
+  },
+  'dnsheDomain': {
+    'en': 'Domain',
+    'zh-cn': '域名'
+  },
+  'dnsheToken': {
+    'en': 'DDNS Token',
+    'zh-cn': 'DDNS Token'
+  },
+  'dnsheDomainPlaceholder': {
+    'en': 'host.example.com',
+    'zh-cn': '例如：host.example.com'
+  },
+  'dnsheTokenPlaceholder': {
+    'en': 'Paste the token for this record',
+    'zh-cn': '粘贴此记录对应的 Token'
+  },
+  'dnsheRemoveRecord': {
+    'en': 'Remove this record',
+    'zh-cn': '删除此记录'
+  },
   'Regular exp.': {
     'en': 'Regular exp.',
     'zh-cn': '匹配正则表达式'

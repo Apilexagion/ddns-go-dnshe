@@ -3,6 +3,7 @@ package web
 import (
 	"encoding/json"
 	"net/http"
+	"reflect"
 	"strings"
 
 	"github.com/jeessy2/ddns-go/v6/config"
@@ -76,7 +77,10 @@ func checkAndSave(request *http.Request) string {
 	var dnsConfArray []config.DnsConfig
 	empty := dnsConf4JS{}
 	for k, v := range dnsConfFromJS {
-		if v == empty {
+		if len(v.DnsheRecords) == 0 {
+			v.DnsheRecords = nil
+		}
+		if reflect.DeepEqual(v, empty) {
 			continue
 		}
 		dnsConf := config.DnsConfig{Name: v.Name, TTL: v.TTL}
@@ -85,6 +89,18 @@ func checkAndSave(request *http.Request) string {
 		dnsConf.DNS.ID = strings.TrimSpace(v.DnsID)
 		dnsConf.DNS.Secret = strings.TrimSpace(v.DnsSecret)
 		dnsConf.DNS.ExtParam = strings.TrimSpace(v.DnsExtParam)
+		if v.DnsName == "dnshe" {
+			for _, record := range v.DnsheRecords {
+				domain := strings.TrimSpace(record.Domain)
+				token := strings.TrimSpace(record.Token)
+				if domain == "" && token == "" {
+					continue
+				}
+				dnsConf.DNSHERecords = append(dnsConf.DNSHERecords, config.DNSHERecord{
+					Type: strings.ToUpper(strings.TrimSpace(record.Type)), Domain: domain, Token: token,
+				})
+			}
+		}
 
 		if v.Ipv4Domains == "" && v.Ipv6Domains == "" {
 			util.Log("第 %s 个配置未填写域名", util.Ordinal(k+1, conf.Lang))
@@ -115,6 +131,7 @@ func checkAndSave(request *http.Request) string {
 			if dnsConf.DNS.Secret == secretHide {
 				dnsConf.DNS.Secret = c.DNS.Secret
 			}
+			dnsConf.DNSHERecords = restoreDnsheTokens(dnsConf.DNSHERecords, c)
 		}
 
 		dnsConfArray = append(dnsConfArray, dnsConf)
@@ -133,4 +150,26 @@ func checkAndSave(request *http.Request) string {
 		return err.Error()
 	}
 	return "ok"
+}
+
+func restoreDnsheTokens(records []config.DNSHERecord, previous *config.DnsConfig) []config.DNSHERecord {
+	tokensByMask := make(map[string]string)
+	for _, record := range getDnsheRecords(previous) {
+		masked := hideSecret(record.Token)
+		if masked != "" && strings.Contains(masked, "*") {
+			tokensByMask[masked] = record.Token
+		}
+	}
+	for i := range records {
+		if !strings.Contains(records[i].Token, "*") {
+			continue
+		}
+		if token, ok := tokensByMask[records[i].Token]; ok {
+			records[i].Token = token
+		} else {
+			// Never persist an unresolved mask as though it were a real token.
+			records[i].Token = ""
+		}
+	}
+	return records
 }

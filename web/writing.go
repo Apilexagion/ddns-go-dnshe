@@ -24,6 +24,7 @@ type dnsConf4JS struct {
 	DnsID            string
 	DnsSecret        string
 	DnsExtParam      string
+	DnsheRecords     []dnsheRecord4JS
 	TTL              string
 	Ipv4Enable       bool
 	Ipv4GetType      string
@@ -39,6 +40,12 @@ type dnsConf4JS struct {
 	Ipv6Reg          string
 	Ipv6Domains      string
 	HttpInterface    string
+}
+
+type dnsheRecord4JS struct {
+	Type   string
+	Domain string
+	Token  string
 }
 
 // Writing 填写信息
@@ -109,6 +116,7 @@ func getDnsConfStr(dnsConf []config.DnsConfig) string {
 			DnsID:            idHide,
 			DnsSecret:        secretHide,
 			DnsExtParam:      conf.DNS.ExtParam,
+			DnsheRecords:     getDnsheRecordsForJS(&conf),
 			TTL:              conf.TTL,
 			Ipv4Enable:       conf.Ipv4.Enable,
 			Ipv4GetType:      conf.Ipv4.GetType,
@@ -128,6 +136,47 @@ func getDnsConfStr(dnsConf []config.DnsConfig) string {
 	}
 	byt, _ := json.Marshal(dnsConfArray)
 	return string(byt)
+}
+
+func getDnsheRecordsForJS(conf *config.DnsConfig) []dnsheRecord4JS {
+	records := getDnsheRecords(conf)
+	result := make([]dnsheRecord4JS, 0, len(records))
+	for _, record := range records {
+		result = append(result, dnsheRecord4JS{
+			Type:   record.Type,
+			Domain: record.Domain,
+			Token:  hideSecret(record.Token),
+		})
+	}
+	return result
+}
+
+func getDnsheRecords(conf *config.DnsConfig) []config.DNSHERecord {
+	records := append([]config.DNSHERecord(nil), conf.DNSHERecords...)
+	if len(records) == 0 && conf.DNS.Name == "dnshe" {
+		for i, domain := range conf.Ipv4.Domains {
+			token := ""
+			if i == 0 {
+				token = conf.DNS.ID
+			}
+			records = append(records, config.DNSHERecord{Type: "A", Domain: domain, Token: token})
+		}
+		for i, domain := range conf.Ipv6.Domains {
+			token := ""
+			if i == 0 {
+				token = conf.DNS.Secret
+			}
+			records = append(records, config.DNSHERecord{Type: "AAAA", Domain: domain, Token: token})
+		}
+	}
+	return records
+}
+
+func hideSecret(secret string) string {
+	if len(secret) > displayCount {
+		return secret[:displayCount] + strings.Repeat("*", len(secret)-displayCount)
+	}
+	return secret
 }
 
 // 显示的数量

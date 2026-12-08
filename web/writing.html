@@ -84,18 +84,50 @@
                 </div>
               </div>
 
-              <div class="form-group row">
+              <div class="form-group row" id="dnsIdRow">
                 <label for="DnsID" id="dnsIdLabel" class="col-sm-2 col-form-label">AccessKey ID</label>
                 <div class="col-sm-10">
                   <input class="form-control form" name="DnsID" id="DnsID" />
                 </div>
               </div>
 
-              <div class="form-group row">
+              <div class="form-group row" id="dnsSecretRow">
                 <label for="DnsSecret" id="dnsSecretLabel" class="col-sm-2 col-form-label">AccessKey Secret</label>
                 <div class="col-sm-10">
                   <input class="form-control form" name="DnsSecret" id="DnsSecret" />
                 </div>
+              </div>
+
+              <div id="DnsheRecordsPanel" class="dnshe-records-panel" style="display: none;">
+                <div class="dnshe-records-intro" data-i18n-html="dnsheRecordsHelp"></div>
+                <section class="dnshe-record-group" aria-labelledby="dnsheATitle">
+                  <div class="dnshe-record-group__heading">
+                    <div>
+                      <h6 id="dnsheATitle" data-i18n="dnsheARecords">IPv4 · A records</h6>
+                      <small data-i18n="dnsheAHelp">A records use the current IPv4 address.</small>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="addDnsheARecord" data-i18n="dnsheAddRecord">+ Add record</button>
+                  </div>
+                  <table class="table table-sm dnshe-record-table">
+                    <colgroup><col class="dnshe-domain-col"><col class="dnshe-token-col"></colgroup>
+                    <thead><tr><th data-i18n="dnsheDomain">Domain</th><th data-i18n="dnsheToken">DDNS Token</th></tr></thead>
+                    <tbody id="dnsheARecords"></tbody>
+                  </table>
+                </section>
+                <section class="dnshe-record-group" aria-labelledby="dnsheAAAAATitle">
+                  <div class="dnshe-record-group__heading">
+                    <div>
+                      <h6 id="dnsheAAAAATitle" data-i18n="dnsheAAAARecords">IPv6 · AAAA records</h6>
+                      <small data-i18n="dnsheAAAAHelp">AAAA records use the current IPv6 address.</small>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="addDnsheAAAARecord" data-i18n="dnsheAddRecord">+ Add record</button>
+                  </div>
+                  <table class="table table-sm dnshe-record-table">
+                    <colgroup><col class="dnshe-domain-col"><col class="dnshe-token-col"></colgroup>
+                    <thead><tr><th data-i18n="dnsheDomain">Domain</th><th data-i18n="dnsheToken">DDNS Token</th></tr></thead>
+                    <tbody id="dnsheAAAARecords"></tbody>
+                  </table>
+                </section>
               </div>
 
               <div class="form-group row" id="DnsExtParamRow" style="display: none;">
@@ -196,7 +228,7 @@
                 </div>
               </div>
 
-              <div class="form-group row">
+              <div class="form-group row" id="Ipv4DomainsRow">
                 <label for="Ipv4Domains" class="col-sm-2 col-form-label">Domains</label>
                 <div class="col-sm-10">
                   <div class="domains-field">
@@ -280,7 +312,7 @@
                 </div>
               </div>
 
-              <div class="form-group row">
+              <div class="form-group row" id="Ipv6DomainsRow">
                 <label for="Ipv6Domains" class="col-sm-2 col-form-label">Domains</label>
                 <div class="col-sm-10">
                   <div class="domains-field">
@@ -425,6 +457,7 @@
     DnsName: "alidns",
     DnsSecret: "",
     DnsExtParam: "",
+    DnsheRecords: [],
     HttpInterface: "",
     Ipv4Cmd: "",
     Ipv4Domains: "",
@@ -470,6 +503,98 @@
     $selector.appendChild($el);
   }
 
+  function syncDnsheUI() {
+    const isDnshe = dnsConf[configIndex]?.DnsName === "dnshe";
+    document.getElementById("dnsIdRow").style.display = isDnshe ? "none" : "";
+    document.getElementById("dnsSecretRow").style.display = isDnshe ? "none" : "";
+    document.getElementById("DnsheRecordsPanel").style.display = isDnshe ? "" : "none";
+    document.getElementById("Ipv4DomainsRow").style.display = isDnshe ? "none" : "";
+    document.getElementById("Ipv6DomainsRow").style.display = isDnshe ? "none" : "";
+  }
+
+  function syncDnsheConfigFromRows() {
+    if (configIndex < 0 || !dnsConf[configIndex] || dnsConf[configIndex].DnsName !== "dnshe") return;
+    const records = [];
+    for (const [type, bodyId] of [["A", "dnsheARecords"], ["AAAA", "dnsheAAAARecords"]]) {
+      document.getElementById(bodyId).querySelectorAll("tr").forEach(row => {
+        const domain = row.querySelector("[data-dnshe-domain]").value.trim();
+        const token = row.querySelector("[data-dnshe-token]").value.trim();
+        if (domain || token) records.push({ Type: type, Domain: domain, Token: token });
+      });
+    }
+    dnsConf[configIndex].DnsheRecords = records;
+    const domainsFor = type => records.filter(record => record.Type === type && record.Domain).map(record => record.Domain);
+    dnsConf[configIndex].Ipv4Domains = domainsFor("A").join("\n");
+    dnsConf[configIndex].Ipv6Domains = domainsFor("AAAA").join("\n");
+    document.getElementById("Ipv4Domains").value = dnsConf[configIndex].Ipv4Domains;
+    document.getElementById("Ipv6Domains").value = dnsConf[configIndex].Ipv6Domains;
+  }
+
+  function addDnsheRecordRow(type, record = {}) {
+    const body = document.getElementById(type === "A" ? "dnsheARecords" : "dnsheAAAARecords");
+    const row = document.createElement("tr");
+    const domainCell = document.createElement("td");
+    const tokenCell = document.createElement("td");
+    const domainWrap = document.createElement("div");
+    domainWrap.className = "dnshe-domain-input";
+    const domain = document.createElement("input");
+    domain.className = "form-control form-control-sm";
+    domain.type = "text";
+    domain.autocomplete = "off";
+    domain.placeholder = i18n("dnsheDomainPlaceholder");
+    domain.setAttribute("data-dnshe-domain", "");
+    domain.value = record.Domain || "";
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "dnshe-row-remove";
+    remove.textContent = "×";
+    remove.title = i18n("dnsheRemoveRecord");
+    remove.setAttribute("aria-label", i18n("dnsheRemoveRecord"));
+    remove.addEventListener("click", () => {
+      row.remove();
+      if (!body.querySelector("tr")) addDnsheRecordRow(type);
+      syncDnsheConfigFromRows();
+    });
+    domainWrap.append(domain, remove);
+    const token = document.createElement("input");
+    token.className = "form-control form-control-sm";
+    token.type = "text";
+    token.autocomplete = "new-password";
+    token.spellcheck = false;
+    token.placeholder = i18n("dnsheTokenPlaceholder");
+    token.setAttribute("data-dnshe-token", "");
+    token.value = record.Token || "";
+    domainCell.appendChild(domainWrap);
+    tokenCell.appendChild(token);
+    row.append(domainCell, tokenCell);
+    body.appendChild(row);
+    domain.addEventListener("input", syncDnsheConfigFromRows);
+    token.addEventListener("input", syncDnsheConfigFromRows);
+  }
+
+  function renderDnsheRecords(records = []) {
+    document.getElementById("dnsheARecords").replaceChildren();
+    document.getElementById("dnsheAAAARecords").replaceChildren();
+    for (const record of records) {
+      const type = String(record.Type || "").toUpperCase();
+      if (type === "A" || type === "AAAA") addDnsheRecordRow(type, record);
+    }
+    for (const type of ["A", "AAAA"]) {
+      const body = document.getElementById(type === "A" ? "dnsheARecords" : "dnsheAAAARecords");
+      if (!body.querySelector("tr")) addDnsheRecordRow(type);
+    }
+    syncDnsheConfigFromRows();
+  }
+
+  document.getElementById("addDnsheARecord").addEventListener("click", () => {
+    addDnsheRecordRow("A");
+    syncDnsheConfigFromRows();
+  });
+  document.getElementById("addDnsheAAAARecord").addEventListener("click", () => {
+    addDnsheRecordRow("AAAA");
+    syncDnsheConfigFromRows();
+  });
+
   // Dns名称被点击
   document.querySelectorAll("input[name=DnsName]").forEach($input => {
     $input.addEventListener('click', e => {
@@ -498,6 +623,7 @@
       document.getElementById(`index_${configIndex}`).textContent = getConfName(configIndex, e.target.value);
 
       dnsConf[configIndex].DnsName = e.target.value;
+      syncDnsheUI();
     });
   });
 
@@ -561,7 +687,7 @@
 <!-- 配置项 -->
 <script>
   // 不需要填充到表单中的字段
-  const SKIPPED_NAMES = ["Name"];
+  const SKIPPED_NAMES = ["Name", "DnsheRecords"];
 
   // 把dnsConf中的值填充到表单中
   function showConf(idx) {
@@ -605,6 +731,8 @@
       $dnsExtParamRow.style.display = "none";
     }
     syncDomainFields();
+    renderDnsheRecords(conf.DnsheRecords || []);
+    syncDnsheUI();
   }
 
   // 从json中重新加载配置
@@ -730,8 +858,13 @@
   document.querySelectorAll(".submit_btn").forEach($el => {
     $el.addEventListener('click', async e => {
       e.preventDefault();
+      syncDnsheConfigFromRows();
+      // DNSHE credentials are stored per-record in the table.
+      if (dnsConf[configIndex].DnsName === "dnshe") {
+        dnsConf[configIndex].DnsID = "";
+        dnsConf[configIndex].DnsSecret = "";
       // 如果没有idLabel，删除DnsID
-      if (!DNS_PROVIDERS[dnsConf[configIndex].DnsName].idLabel) {
+      } else if (!DNS_PROVIDERS[dnsConf[configIndex].DnsName].idLabel) {
         dnsConf[configIndex].DnsID = "";
       }
       try {

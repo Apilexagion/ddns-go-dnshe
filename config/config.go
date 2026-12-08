@@ -51,9 +51,18 @@ type DnsConfig struct {
 		Domains      []string
 	}
 	DNS DNS
-	TTL string
+	// DNSHERecords maps each DNSHE DDNS token to one A/AAAA record.
+	DNSHERecords []DNSHERecord `yaml:"dnshe_records,omitempty"`
+	TTL          string
 	// 发送HTTP请求时使用的网卡名称，为空则使用默认网卡
 	HttpInterface string
+}
+
+// DNSHERecord is one token-bound DNSHE DDNS record.
+type DNSHERecord struct {
+	Type   string `yaml:"type"`
+	Domain string `yaml:"domain"`
+	Token  string `yaml:"token"`
 }
 
 // DNS DNS配置

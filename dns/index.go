@@ -33,6 +33,7 @@ var (
 		rainyunEndpoint,
 		CloudnsEndpoint,
 		desecEndpoint,
+		dnsheEndpoint,
 	}
 
 	Ipcache = [][2]util.IpCache{}
@@ -80,6 +81,8 @@ func RunOnce() {
 			dnsSelected = &Huaweicloud{}
 		case "callback":
 			dnsSelected = &Callback{}
+		case "dnshe":
+			dnsSelected = &Dnshe{}
 		case "baiducloud":
 			dnsSelected = &BaiduCloud{}
 		case "porkbun":
