@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jeessy2/ddns-go/v6/config"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/config"
 )
 
 type roundTripFunc func(*http.Request) (*http.Response, error)

@@ -1,8 +1,10 @@
 # ddns-go-dnshe
 
-[![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://goreportcard.com/badge/github.com/jeessy2/ddns-go/v6)](https://goreportcard.com/report/github.com/jeessy2/ddns-go/v6) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
+[![Go version](https://img.shields.io/github/go-mod/go-version/Apilexagion/ddns-go-dnshe)](https://github.com/Apilexagion/ddns-go-dnshe/blob/master/go.mod)
 
-[中文](https://github.com/jeessy2/ddns-go/blob/master/README.md) | English
+[中文](https://github.com/Apilexagion/ddns-go-dnshe/blob/master/README.md) | English
+
+Based on [jeessy2/ddns-go](https://github.com/jeessy2/ddns-go), with DNSHE support for multiple domains using separate A / AAAA record and token tables. The upstream MIT license is preserved.
 
 Automatically obtain your public IPv4 or IPv6 address and resolve it to the corresponding domain name service.
 
@@ -36,7 +38,7 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
 
 ## Use in system
 
-- Download and unzip ddns-go from [Releases](https://github.com/jeessy2/ddns-go/releases)
+- Download and unzip ddns-go from [Releases](https://github.com/Apilexagion/ddns-go-dnshe/releases)
 - Run in service mode
   - Mac/Linux: `sudo ./ddns-go -s install`
   - Win(Run as administrator): `.\ddns-go.exe -s install`
@@ -70,40 +72,31 @@ Automatically obtain your public IPv4 or IPv6 address and resolve it to the corr
 
 ## Use in docker
 
-- To build and run the current source as a local image, run `docker compose up -d --build` from the repository directory. Configuration is stored in a Compose named volume.
+Build and start from source. The image, Compose project, and container are named `ddns-go-dnshe`:
 
-- Mount the host directory, use the docker host mode. You can replace `/opt/ddns-go` with any directory on your host, the configuration file is a hidden file
+```bash
+git clone https://github.com/Apilexagion/ddns-go-dnshe.git
+cd ddns-go-dnshe
+docker compose up -d --build
+```
 
-  ```bash
-  docker run -d --name ddns-go --restart=always --net=host -v /opt/ddns-go:/root jeessy/ddns-go
-  ```
+Open `http://127.0.0.1:9876` to configure the service. The port binds to localhost by default. Configuration persists in the `ddns-go-dnshe-data` named volume.
 
-- Please open the browser and visit `http://DOCKER_IP:9876` for initial configuration
+Run `docker compose up -d --build` again after updating the source. Adjust the Compose port binding to allow access from other devices.
 
-- [Optional] Use `ghcr.io` mirror
+For host networking on Linux:
 
-  ```bash
-  docker run -d --name ddns-go --restart=always --net=host -v /opt/ddns-go:/root ghcr.io/jeessy2/ddns-go
-  ```
+```bash
+docker build -f Dockerfile.dev -t ddns-go-dnshe:dev .
+docker run -d --name ddns-go-dnshe --restart=unless-stopped --net=host -v ddns-go-dnshe-data:/root ddns-go-dnshe:dev
+```
 
-- [Optional] Support startup with parameters `-l`listen address `-f`Sync frequency(seconds)
+To reset the password:
 
-  ```bash
-  docker run -d --name ddns-go --restart=always --net=host -v /opt/ddns-go:/root jeessy/ddns-go -l :9877 -f 600
-  ```
-
-- [Optional] Without using docker host mode
-
-  ```bash
-  docker run -d --name ddns-go --restart=always -p 9876:9876 -v /opt/ddns-go:/root jeessy/ddns-go
-  ```
-
-- [Optional] Reset password
-
-  ```bash
-  docker exec ddns-go ./ddns-go -resetPassword 123456
-  docker restart ddns-go
-  ```
+```bash
+docker exec ddns-go-dnshe /app/ddns-go -resetPassword 123456
+docker restart ddns-go-dnshe
+```
 
 ## Webhook
 

@@ -7,8 +7,8 @@ import (
 	"os"
 	"runtime"
 
-	"github.com/jeessy2/ddns-go/v6/util"
-	"github.com/jeessy2/ddns-go/v6/util/semver"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/util"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/util/semver"
 )
 
 // Self 更新 ddns-go 到最新版本（如果可用）。
@@ -20,7 +20,7 @@ func Self(version string) {
 		return
 	}
 
-	latest, found, err := detectLatest("jeessy2/ddns-go")
+	latest, found, err := detectLatest("Apilexagion/ddns-go-dnshe")
 	if err != nil {
 		log.Printf("Error happened when detecting latest version: %v", err)
 		return

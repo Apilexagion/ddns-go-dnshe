@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/config"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/util"
 )
 
 func SetLang(writer http.ResponseWriter, request *http.Request) {

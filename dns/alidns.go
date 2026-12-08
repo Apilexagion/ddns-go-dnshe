@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"net/url"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/config"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/util"
 )
 
 const (

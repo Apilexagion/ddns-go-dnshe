@@ -1,8 +1,10 @@
 # ddns-go-dnshe
 
-[![GitHub release](https://img.shields.io/github/release/jeessy2/ddns-go.svg?logo=github&style=flat-square) ![GitHub release downloads](https://img.shields.io/github/downloads/jeessy2/ddns-go/total?logo=github)](https://github.com/jeessy2/ddns-go/releases/latest) [![Go version](https://img.shields.io/github/go-mod/go-version/jeessy2/ddns-go)](https://github.com/jeessy2/ddns-go/blob/master/go.mod) [![](https://goreportcard.com/badge/github.com/jeessy2/ddns-go/v6)](https://goreportcard.com/report/github.com/jeessy2/ddns-go/v6) [![](https://img.shields.io/docker/image-size/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go) [![](https://img.shields.io/docker/pulls/jeessy/ddns-go)](https://registry.hub.docker.com/r/jeessy/ddns-go)
+[![Go version](https://img.shields.io/github/go-mod/go-version/Apilexagion/ddns-go-dnshe)](https://github.com/Apilexagion/ddns-go-dnshe/blob/master/go.mod)
 
-中文 | [English](https://github.com/jeessy2/ddns-go/blob/master/README_EN.md)
+中文 | [English](https://github.com/Apilexagion/ddns-go-dnshe/blob/master/README_EN.md)
+
+基于 [jeessy2/ddns-go](https://github.com/jeessy2/ddns-go) 开发，新增 DNSHE 多域名 DDNS 支持：A / AAAA 记录分别以域名和 Token 表格配置。保留上游 MIT 许可证。
 
 自动获得你的公网 IPv4 或 IPv6 地址，并解析到对应的域名服务。
 
@@ -38,7 +40,7 @@
 
 ## 系统中使用
 
-- 从 [Releases](https://github.com/jeessy2/ddns-go/releases) 下载并解压 ddns-go
+- 从 [Releases](https://github.com/Apilexagion/ddns-go-dnshe/releases) 下载并解压 ddns-go
 - 安装服务
   - Mac/Linux: `sudo ./ddns-go -s install`
   - Win(以管理员打开cmd): `.\ddns-go.exe -s install`
@@ -73,40 +75,31 @@
 
 ## Docker中使用
 
-- 使用当前源码构建并启动本地开发镜像：在仓库目录运行 `docker compose up -d --build`。配置保存在 Compose 命名卷中。
+在仓库目录从源码构建并启动，镜像、Compose 项目和容器名称均为 `ddns-go-dnshe`：
 
-- 挂载主机目录, 使用docker host模式。可把 `/opt/ddns-go` 替换为你主机任意目录, 配置文件为隐藏文件
+```bash
+git clone https://github.com/Apilexagion/ddns-go-dnshe.git
+cd ddns-go-dnshe
+docker compose up -d --build
+```
 
-  ```bash
-  docker run -d --name ddns-go --restart=always --net=host -v /opt/ddns-go:/root jeessy/ddns-go
-  ```
+打开 `http://127.0.0.1:9876` 完成配置。默认端口仅绑定本机，配置保存在 `ddns-go-dnshe-data` 命名卷中。
 
-- 打开浏览器并访问`http://Docker主机IP:9876`进行初始化配置
+更新源码后再次运行 `docker compose up -d --build`。需要从其他设备访问时，可自行调整 Compose 中的端口绑定。
 
-- [可选] 使用 `ghcr.io` 镜像
+Linux 上需要使用主机网络时：
 
-  ```bash
-  docker run -d --name ddns-go --restart=always --net=host -v /opt/ddns-go:/root ghcr.io/jeessy2/ddns-go
-  ```
+```bash
+docker build -f Dockerfile.dev -t ddns-go-dnshe:dev .
+docker run -d --name ddns-go-dnshe --restart=unless-stopped --net=host -v ddns-go-dnshe-data:/root ddns-go-dnshe:dev
+```
 
-- [可选] 支持启动带参数 `-l`监听地址 `-f`间隔时间(秒)
+重置密码：
 
-  ```bash
-  docker run -d --name ddns-go --restart=always --net=host -v /opt/ddns-go:/root jeessy/ddns-go -l :9877 -f 600
-  ```
-
-- [可选] 不使用docker host模式
-
-  ```bash
-  docker run -d --name ddns-go --restart=always -p 9876:9876 -v /opt/ddns-go:/root jeessy/ddns-go
-  ```
-
-- [可选] 重置密码
-
-  ```bash
-  docker exec ddns-go ./ddns-go -resetPassword 123456
-  docker restart ddns-go
-  ```
+```bash
+docker exec ddns-go-dnshe /app/ddns-go -resetPassword 123456
+docker restart ddns-go-dnshe
+```
 
 ## 使用IPv6
 
@@ -114,8 +107,8 @@
 - Windows/Mac：推荐 [系统中使用](#系统中使用)，Windows/Mac桌面版的docker不支持`--net=host`
 - 群晖：
   - 套件中心下载docker并打开
-  - 注册表中搜索`ddns-go`并下载
-  - 映像 -> 选择`jeessy/ddns-go` -> 启动 -> 高级设置 -> 网络中勾选`使用与 Docker Host 相同的网络`，高级设置中勾选`启动自动重新启动`
+  - 按照 [Docker中使用](#docker中使用) 从本仓库构建 `ddns-go-dnshe:dev` 镜像
+  - 映像 -> 选择`ddns-go-dnshe:dev` -> 启动 -> 高级设置 -> 网络中勾选`使用与 Docker Host 相同的网络`，高级设置中勾选`启动自动重新启动`
   - 在浏览器中打开`http://群晖IP:9876`，修改你的配置，成功
 - Linux的x86或arm架构，推荐使用Docker的`--net=host`模式。参考 [Docker中使用](#Docker中使用)
 - 虚拟机中使用有可能正常获取IPv6，但不能正常访问IPv6

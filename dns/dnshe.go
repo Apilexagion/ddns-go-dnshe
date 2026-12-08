@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/jeessy2/ddns-go/v6/config"
-	"github.com/jeessy2/ddns-go/v6/util"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/config"
+	"github.com/Apilexagion/ddns-go-dnshe/v6/util"
 )
 
 // DNSHE DDNS API endpoint. A DNSHE DDNS token is bound to one A/AAAA record.

@@ -15,3 +15,4 @@ services:
 
 volumes:
   ddns-go-dnshe-data:
+    name: ddns-go-dnshe-data
